@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo de Geografia - 5º Ano</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef7ee;
+      color: #1f2933;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.10);
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #2e7d32;
+      font-size: 32px;
+    }
+
+    h2 {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: #667085;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      background: #d9eadb;
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #43a047, #7cb342);
+      transition: 0.3s;
+    }
+
+    .question {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 22px;
+      line-height: 1.35;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 17px;
+      border-radius: 16px;
+      padding: 16px 18px;
+      transition: 0.2s;
+    }
+
+    .option {
+      background: #f8faf8;
+      border: 2px solid #d7e5d8;
+      text-align: left;
+      color: #1f2933;
+      font-weight: bold;
+    }
+
+    .option:hover {
+      background: #edf7ed;
+      transform: translateY(-1px);
+    }
+
+    .option.correct {
+      background: #c8e6c9;
+      border-color: #43a047;
+    }
+
+    .option.wrong {
+      background: #ffcdd2;
+      border-color: #e53935;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .feedback {
+      font-weight: bold;
+      min-height: 28px;
+      font-size: 18px;
+    }
+
+    .feedback.ok {
+      color: #2e7d32;
+    }
+
+    .feedback.bad {
+      color: #c62828;
+    }
+
+    .primary {
+      background: #43a047;
+      color: white;
+      font-weight: bold;
+      min-width: 160px;
+    }
+
+    .primary:hover {
+      background: #2e7d32;
+    }
+
+    .secondary {
+      background: #263238;
+      color: white;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-box {
+      background: #f1f8e9;
+      padding: 20px;
+      border-radius: 18px;
+      margin-top: 20px;
+      border: 2px solid #c5e1a5;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #667085;
+    }
+
+    @media (min-width: 700px) {
+      .options {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .question {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="card" id="startScreen">
+      <h1>🌍 Jogo de Geografia - 5º Ano</h1>
+      <p class="subtitle">
+        Treino estilo Duolingo sobre espaço rural, espaço urbano, êxodo rural,
+        urbanização e integração entre campo e cidade.
+      </p>
+
+      <div class="result-box">
+        <strong>Como funciona:</strong>
+        <p>São 100 perguntas. Cada resposta certa vale 10 pontos.</p>
+        <p>Ao final, o jogo mostra a pontuação e o nível de desempenho.</p>
+      </div>
+
+      <button class="primary" onclick="startGame()">Começar jogo</button>
+    </div>
+
+    <div class="card hidden" id="gameScreen">
+      <div class="topbar">
+        <div class="badge" id="questionCounter">Pergunta 1/100</div>
+        <div class="badge" id="scoreCounter">Pontuação: 0</div>
+        <div class="badge" id="phaseCounter">Fase 1</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress" id="progressBar"></div>
+      </div>
+
+      <div class="question" id="questionText"></div>
+
+      <div class="options" id="optionsBox"></div>
+
+      <div class="footer">
+        <div class="feedback" id="feedback"></div>
+        <button class="primary hidden" id="nextButton" onclick="nextQuestion()">Próxima</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="endScreen">
+      <h1>🏆 Resultado Final</h1>
+      <h2 id="finalScore"></h2>
+      <div class="result-box" id="finalMessage"></div>
+      <br />
+      <button class="secondary" onclick="restartGame()">Jogar novamente</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "O que é espaço rural?",
+        options: ["Área com muitos prédios", "Área com natureza e pouca população", "Centro comercial", "Área industrial"],
+        answer: 1
+      },
+      {
+        q: "Qual atividade é comum no espaço rural?",
+        options: ["Agricultura", "Shopping", "Trânsito intenso", "Metrô"],
+        answer: 0
+      },
+      {
+        q: "O que é espaço urbano?",
+        options: ["Área das cidades", "Área de plantações", "Área de criação de gado", "Área sem moradias"],
+        answer: 0
+      },
+      {
+        q: "Qual é uma característica do espaço urbano?",
+        options: ["Poucas construções", "Muitos prédios e serviços", "Apenas fazendas", "Ausência de comércio"],
+        answer: 1
+      },
+      {
+        q: "O campo produz principalmente:",
+        options: ["Alimentos e matérias-primas", "Semáforos", "Prédios", "Avenidas"],
+        answer: 0
+      },
+      {
+        q: "A cidade depende do campo porque:",
+        options: ["O campo fornece alimentos", "O campo fornece metrô", "O campo constrói shoppings", "O campo não tem importância"],
+        answer: 0
+      },
+      {
+        q: "O campo também depende da cidade porque:",
+        options: ["Recebe máquinas, tecnologia e serviços", "Recebe praias", "Recebe vulcões", "Recebe neve"],
+        answer: 0
+      },
+      {
+        q: "O que é êxodo rural?",
+        options: ["Mudança da cidade para o campo", "Saída das pessoas do campo para a cidade", "Construção de estradas", "Crescimento das plantações"],
+        answer: 1
+      },
+      {
+        q: "Uma causa do êxodo rural é:",
+        options: ["Busca por emprego nas cidades", "Aumento das florestas", "Fim das cidades", "Diminuição dos transportes"],
+        answer: 0
+      },
+      {
+        q: "Uma consequência do êxodo rural é:",
+        options: ["Crescimento das cidades", "Desaparecimento das ruas", "Fim dos alimentos", "Aumento do gelo"],
+        answer: 0
+      },
+
+      {
+        q: "Urbanização é:",
+        options: ["Crescimento das cidades", "Diminuição das cidades", "Plantio de alimentos", "Criação de animais"],
+        answer: 0
+      },
+      {
+        q: "No espaço rural, as casas costumam ser:",
+        options: ["Mais afastadas", "Todas em prédios altos", "Sempre subterrâneas", "Dentro de shoppings"],
+        answer: 0
+      },
+      {
+        q: "No espaço urbano, há maior concentração de:",
+        options: ["Pessoas, comércio e serviços", "Plantações de milho", "Criação de gado", "Áreas sem ruas"],
+        answer: 0
+      },
+      {
+        q: "A pecuária é a atividade de:",
+        options: ["Criação de animais", "Construção de prédios", "Venda em shopping", "Transporte por metrô"],
+        answer: 0
+      },
+      {
+        q: "A agricultura é a atividade de:",
+        options: ["Cultivar plantas e alimentos", "Criar avenidas", "Fabricar celulares", "Construir pontes"],
+        answer: 0
+      },
+      {
+        q: "Qual exemplo mostra a integração campo-cidade?",
+        options: ["O campo envia alimentos para a cidade", "A cidade não usa nada do campo", "O campo vive isolado", "A cidade não compra alimentos"],
+        answer: 0
+      },
+      {
+        q: "O espaço urbano geralmente tem mais:",
+        options: ["Hospitais, escolas e comércio", "Pastos e plantações", "Rios sem pontes", "Fazendas grandes"],
+        answer: 0
+      },
+      {
+        q: "O espaço rural geralmente tem mais:",
+        options: ["Áreas verdes e produção agrícola", "Arranha-céus", "Metrôs", "Grandes avenidas comerciais"],
+        answer: 0
+      },
+      {
+        q: "Quando muitas pessoas vão morar nas cidades, ocorre:",
+        options: ["Urbanização", "Desertificação imediata", "Congelamento", "Desaparecimento do comércio"],
+        answer: 0
+      },
+      {
+        q: "As cidades cresceram muito no Brasil principalmente com:",
+        options: ["Industrialização e busca por empregos", "Fim das escolas", "Fim das estradas", "Ausência de trabalho"],
+        answer: 0
+      },
+
+      {
+        q: "O que são espaços geográficos?",
+        options: ["Lugares transformados pela natureza e pela ação humana", "Apenas planetas", "Apenas mapas antigos", "Somente florestas intocadas"],
+        answer: 0
+      },
+      {
+        q: "O ser humano transforma o espaço quando:",
+        options: ["Constrói casas, estradas e plantações", "Apenas observa o céu", "Não faz nenhuma atividade", "Dorme"],
+        answer: 0
+      },
+      {
+        q: "Uma estrada ligando campo e cidade ajuda:",
+        options: ["No transporte de pessoas e produtos", "A impedir comércio", "A acabar com a agricultura", "A separar totalmente os lugares"],
+        answer: 0
+      },
+      {
+        q: "O comércio é mais comum em qual espaço?",
+        options: ["Urbano", "Rural isolado", "Deserto sem moradores", "Oceano"],
+        answer: 0
+      },
+      {
+        q: "A matéria-prima é:",
+        options: ["Recurso usado para fabricar produtos", "Um tipo de prédio", "Um ônibus", "Uma avenida"],
+        answer: 0
+      },
+      {
+        q: "O algodão produzido no campo pode virar:",
+        options: ["Roupa na indústria", "Semáforo", "Asfalto", "Prédio"],
+        answer: 0
+      },
+      {
+        q: "O leite produzido no campo pode chegar à cidade para:",
+        options: ["Ser vendido e consumido", "Virar avenida", "Construir prédio", "Formar montanhas"],
+        answer: 0
+      },
+      {
+        q: "O espaço rural não é atrasado porque:",
+        options: ["Também pode usar máquinas, internet e tecnologia", "Nunca muda", "Não tem produção", "Não tem pessoas"],
+        answer: 0
+      },
+      {
+        q: "O espaço urbano não existe sem o rural porque:",
+        options: ["Precisa de alimentos e matérias-primas", "Não precisa de nada", "Produz todo alimento sozinho", "Não tem moradores"],
+        answer: 0
+      },
+      {
+        q: "A relação entre campo e cidade é de:",
+        options: ["Dependência e troca", "Separação total", "Guerra obrigatória", "Inexistência"],
+        answer: 0
+      },
+
+      {
+        q: "Qual alternativa mostra uma atividade do setor primário?",
+        options: ["Agricultura", "Banco", "Escola", "Shopping"],
+        answer: 0
+      },
+      {
+        q: "Qual alternativa mostra uma atividade urbana?",
+        options: ["Comércio em loja", "Plantação de soja", "Ordenha de vacas", "Colheita de milho"],
+        answer: 0
+      },
+      {
+        q: "Uma fazenda pertence principalmente ao:",
+        options: ["Espaço rural", "Espaço urbano", "Centro financeiro", "Shopping center"],
+        answer: 0
+      },
+      {
+        q: "Um bairro com prédios, ruas e comércio pertence ao:",
+        options: ["Espaço urbano", "Espaço rural", "Campo agrícola", "Pasto"],
+        answer: 0
+      },
+      {
+        q: "O aumento da mecanização no campo pode causar:",
+        options: ["Menor necessidade de trabalhadores rurais", "Fim das máquinas", "Mais empregos manuais obrigatórios", "Desaparecimento das cidades"],
+        answer: 0
+      },
+      {
+        q: "Mecanização no campo significa:",
+        options: ["Uso de máquinas nas atividades rurais", "Uso de bicicletas na praia", "Uso de brinquedos na escola", "Construção de shoppings"],
+        answer: 0
+      },
+      {
+        q: "Quando o campo tem menos empregos, algumas pessoas:",
+        options: ["Mudam-se para a cidade", "Mudam-se para a Lua", "Param de precisar trabalhar", "Desaparecem"],
+        answer: 0
+      },
+      {
+        q: "O crescimento urbano sem planejamento pode causar:",
+        options: ["Problemas de moradia, trânsito e saneamento", "Fim de todos os problemas", "Cidades vazias", "Mais plantações no centro"],
+        answer: 0
+      },
+      {
+        q: "Saneamento básico envolve:",
+        options: ["Água tratada, esgoto e coleta de lixo", "Somente videogame", "Apenas televisão", "Somente pintura de casas"],
+        answer: 0
+      },
+      {
+        q: "O planejamento urbano serve para:",
+        options: ["Organizar melhor o crescimento da cidade", "Impedir escolas", "Acabar com ruas", "Aumentar problemas"],
+        answer: 0
+      },
+
+      {
+        q: "Uma cidade muito grande pode ter problemas como:",
+        options: ["Trânsito, poluição e falta de moradia", "Excesso de plantações de milho", "Ausência total de pessoas", "Fim do comércio"],
+        answer: 0
+      },
+      {
+        q: "A poluição urbana pode ser causada por:",
+        options: ["Veículos e indústrias", "Plantações pequenas", "Animais silvestres apenas", "Chuva limpa"],
+        answer: 0
+      },
+      {
+        q: "O transporte de alimentos do campo para a cidade depende de:",
+        options: ["Estradas e meios de transporte", "Apenas nuvens", "Somente prédios", "Ausência de comércio"],
+        answer: 0
+      },
+      {
+        q: "O espaço rural pode fornecer à cidade:",
+        options: ["Frutas, verduras, leite e carne", "Prédios prontos", "Semáforos naturais", "Estações de metrô"],
+        answer: 0
+      },
+      {
+        q: "A cidade pode fornecer ao campo:",
+        options: ["Máquinas, ferramentas e serviços", "Somente árvores", "Nada", "Apenas rios"],
+        answer: 0
+      },
+      {
+        q: "O produtor rural vende seus produtos para:",
+        options: ["Consumidores, mercados e indústrias", "Apenas animais", "Ninguém", "Somente rios"],
+        answer: 0
+      },
+      {
+        q: "A indústria transforma matéria-prima em:",
+        options: ["Produtos", "Chuva", "Montanhas", "Rios"],
+        answer: 0
+      },
+      {
+        q: "O trigo produzido no campo pode virar:",
+        options: ["Farinha e pão", "Asfalto", "Vidro", "Metrô"],
+        answer: 0
+      },
+      {
+        q: "O couro vindo da pecuária pode ser usado para fazer:",
+        options: ["Sapatos, bolsas e roupas", "Semáforos", "Pontes de concreto", "Postes"],
+        answer: 0
+      },
+      {
+        q: "O espaço rural e urbano fazem parte de:",
+        options: ["Um mesmo espaço geográfico integrado", "Dois mundos sem relação", "Planetas diferentes", "Regiões invisíveis"],
+        answer: 0
+      },
+
+      {
+        q: "Qual frase está correta?",
+        options: ["Campo e cidade se complementam", "Campo e cidade nunca se relacionam", "A cidade não precisa de alimento", "O campo não precisa vender produtos"],
+        answer: 0
+      },
+      {
+        q: "A urbanização brasileira foi acelerada no século XX por causa:",
+        options: ["Da industrialização", "Do fim das cidades", "Do congelamento do campo", "Da ausência de estradas"],
+        answer: 0
+      },
+      {
+        q: "Quando muitas fábricas surgem, elas atraem:",
+        options: ["Trabalhadores para as cidades", "Peixes para o deserto", "Plantações para o shopping", "Montanhas para as ruas"],
+        answer: 0
+      },
+      {
+        q: "A migração é:",
+        options: ["Deslocamento de pessoas de um lugar para outro", "Plantio de alimentos", "Construção de prédios", "Venda de produtos"],
+        answer: 0
+      },
+      {
+        q: "Êxodo rural é um tipo de:",
+        options: ["Migração", "Plantação", "Indústria", "Comércio"],
+        answer: 0
+      },
+      {
+        q: "Quem sai do campo para a cidade geralmente busca:",
+        options: ["Emprego, estudo e melhores serviços", "Menos oportunidades", "Isolamento obrigatório", "Fim do transporte"],
+        answer: 0
+      },
+      {
+        q: "Uma consequência do crescimento urbano rápido é:",
+        options: ["Ocupações irregulares", "Fim do trânsito", "Cidades vazias", "Fim da população"],
+        answer: 0
+      },
+      {
+        q: "Ocupação irregular pode acontecer quando:",
+        options: ["Faltam moradias planejadas", "Todas as casas são planejadas", "Não existe população", "Não há cidades"],
+        answer: 0
+      },
+      {
+        q: "O desemprego urbano pode aumentar quando:",
+        options: ["A cidade recebe mais pessoas do que consegue empregar", "Todos têm emprego garantido", "Não há moradores", "A agricultura aumenta no centro"],
+        answer: 0
+      },
+      {
+        q: "Uma cidade bem planejada precisa de:",
+        options: ["Moradia, transporte, saneamento e serviços", "Apenas prédios bonitos", "Só shoppings", "Somente avenidas"],
+        answer: 0
+      },
+
+      {
+        q: "O mapa ajuda a estudar geografia porque:",
+        options: ["Representa lugares e espaços", "Substitui todos os livros", "É sempre uma foto real", "Não mostra informação"],
+        answer: 0
+      },
+      {
+        q: "A paisagem urbana costuma ter:",
+        options: ["Ruas, prédios, comércio e veículos", "Apenas plantações", "Somente animais de fazenda", "Nenhuma construção"],
+        answer: 0
+      },
+      {
+        q: "A paisagem rural costuma ter:",
+        options: ["Plantações, pastos e áreas verdes", "Apenas prédios", "Metrôs e viadutos sempre", "Shopping centers"],
+        answer: 0
+      },
+      {
+        q: "Uma paisagem pode mudar por causa:",
+        options: ["Da ação humana e da natureza", "Apenas da televisão", "Somente dos mapas", "Nunca muda"],
+        answer: 0
+      },
+      {
+        q: "Construir uma estrada é exemplo de:",
+        options: ["Transformação do espaço", "Fenômeno sem impacto", "Ação apenas natural", "Algo que não muda nada"],
+        answer: 0
+      },
+      {
+        q: "Plantar uma lavoura é exemplo de:",
+        options: ["Uso do espaço rural", "Uso do espaço sem função", "Atividade urbana obrigatória", "Apenas lazer"],
+        answer: 0
+      },
+      {
+        q: "Abrir uma loja é exemplo de atividade comum no:",
+        options: ["Espaço urbano", "Pasto", "Plantação", "Curral"],
+        answer: 0
+      },
+      {
+        q: "A escola é um serviço encontrado principalmente:",
+        options: ["Nas cidades e também em algumas áreas rurais", "Apenas em desertos", "Somente no mar", "Nunca no campo"],
+        answer: 0
+      },
+      {
+        q: "O hospital é exemplo de:",
+        options: ["Serviço", "Pecuária", "Agricultura", "Matéria-prima"],
+        answer: 0
+      },
+      {
+        q: "O comércio é responsável por:",
+        options: ["Venda e compra de produtos", "Criação de gado", "Plantio de cana", "Formação de rios"],
+        answer: 0
+      },
+
+      {
+        q: "Qual é um problema do campo?",
+        options: ["Dificuldade de acesso a serviços em algumas regiões", "Excesso de metrôs", "Muitos shoppings em fazendas", "Trânsito de ônibus urbanos sempre"],
+        answer: 0
+      },
+      {
+        q: "Qual é um problema da cidade?",
+        options: ["Trânsito intenso", "Excesso de plantações", "Falta total de prédios", "Ausência de comércio"],
+        answer: 0
+      },
+      {
+        q: "A tecnologia no campo pode melhorar:",
+        options: ["A produção agrícola", "A quantidade de prédios", "O número de shoppings", "O trânsito urbano"],
+        answer: 0
+      },
+      {
+        q: "O trator é uma máquina usada em:",
+        options: ["Atividades rurais", "Elevadores", "Hospitais", "Lojas"],
+        answer: 0
+      },
+      {
+        q: "A colheitadeira ajuda a:",
+        options: ["Colher produtos agrícolas", "Vender roupas", "Dirigir ônibus", "Construir apartamentos"],
+        answer: 0
+      },
+      {
+        q: "A criação de gado acontece principalmente no:",
+        options: ["Espaço rural", "Centro urbano", "Shopping", "Metrô"],
+        answer: 0
+      },
+      {
+        q: "A feira na cidade vende muitos produtos vindos:",
+        options: ["Do campo", "Do espaço sideral", "Do metrô", "Das avenidas"],
+        answer: 0
+      },
+      {
+        q: "A cidade concentra mais:",
+        options: ["Serviços públicos e privados", "Pastos", "Lavouras", "Rebanhos"],
+        answer: 0
+      },
+      {
+        q: "A zona rural pode ter escolas?",
+        options: ["Sim, principalmente para atender moradores do campo", "Não, nunca", "Só se for em shopping", "Apenas em capitais"],
+        answer: 0
+      },
+      {
+        q: "A zona urbana pode ter áreas verdes?",
+        options: ["Sim, como praças e parques", "Não, nunca", "Só em fazendas", "Apenas no campo"],
+        answer: 0
+      },
+
+      {
+        q: "Qual alternativa é exemplo de relação econômica entre campo e cidade?",
+        options: ["Venda de alimentos rurais em mercados urbanos", "Campo sem venda de produtos", "Cidade sem consumo", "Separação total dos espaços"],
+        answer: 0
+      },
+      {
+        q: "Um produto industrializado geralmente é feito:",
+        options: ["A partir de matérias-primas", "Sem nenhum recurso", "Apenas de vento", "Sem trabalho humano"],
+        answer: 0
+      },
+      {
+        q: "O milho produzido no campo pode ser vendido:",
+        options: ["Em mercados da cidade", "Apenas para pedras", "Somente para rios", "Para ninguém"],
+        answer: 0
+      },
+      {
+        q: "A cidade oferece ao campo acesso a:",
+        options: ["Bancos, hospitais, escolas e tecnologia", "Somente plantações", "Apenas gado", "Nada útil"],
+        answer: 0
+      },
+      {
+        q: "Um caminhão transportando verduras mostra:",
+        options: ["Integração entre campo e cidade", "Separação total", "Fim do comércio", "Ausência de transporte"],
+        answer: 0
+      },
+      {
+        q: "O crescimento desordenado das cidades ocorre quando:",
+        options: ["A cidade cresce sem planejamento adequado", "A cidade é perfeitamente organizada", "Não há moradores", "Não existe construção"],
+        answer: 0
+      },
+      {
+        q: "A falta de saneamento pode causar:",
+        options: ["Doenças e problemas ambientais", "Mais saúde garantida", "Fim da poluição", "Melhor qualidade de vida sempre"],
+        answer: 0
+      },
+      {
+        q: "Coleta de lixo é importante porque:",
+        options: ["Evita sujeira, doenças e poluição", "Aumenta doenças", "Não muda nada", "Serve apenas para enfeitar ruas"],
+        answer: 0
+      },
+      {
+        q: "A industrialização contribuiu para:",
+        options: ["Atração de pessoas para as cidades", "Fim das fábricas", "Desaparecimento dos empregos", "Menos urbanização sempre"],
+        answer: 0
+      },
+      {
+        q: "As cidades são espaços com grande presença de:",
+        options: ["Construções humanas", "Somente natureza intocada", "Apenas animais selvagens", "Nenhum morador"],
+        answer: 0
+      },
+
+      {
+        q: "O espaço rural moderno pode ter:",
+        options: ["Internet, máquinas e técnicas avançadas", "Apenas ferramentas antigas", "Nenhuma tecnologia", "Somente carroças"],
+        answer: 0
+      },
+      {
+        q: "O espaço urbano pode depender do rural para:",
+        options: ["Abastecimento de alimentos", "Produzir chuva", "Criar montanhas", "Formar oceanos"],
+        answer: 0
+      },
+      {
+        q: "O espaço rural pode depender do urbano para:",
+        options: ["Comprar equipamentos e vender produção", "Criar rios", "Formar florestas naturais", "Apagar cidades"],
+        answer: 0
+      },
+      {
+        q: "Qual alternativa é correta?",
+        options: ["Rural e urbano são diferentes, mas conectados", "Rural e urbano são iguais em tudo", "Rural e urbano não existem", "Rural e urbano não têm relação"],
+        answer: 0
+      },
+      {
+        q: "O êxodo rural pode deixar o campo com:",
+        options: ["Menos moradores", "Mais prédios urbanos", "Mais metrôs", "Mais shoppings"],
+        answer: 0
+      },
+      {
+        q: "O êxodo rural pode deixar a cidade com:",
+        options: ["Mais população", "Menos moradores sempre", "Apenas plantações", "Nenhum serviço"],
+        answer: 0
+      },
+      {
+        q: "Um exemplo de serviço urbano é:",
+        options: ["Banco", "Plantação de feijão", "Criação de galinhas", "Colheita"],
+        answer: 0
+      },
+      {
+        q: "Um exemplo de produção rural é:",
+        options: ["Plantação de arroz", "Agência bancária", "Escritório", "Cinema"],
+        answer: 0
+      },
+      {
+        q: "O comércio urbano vende produtos que podem vir:",
+        options: ["Do campo e da indústria", "Somente das ruas", "Somente dos prédios", "De lugar nenhum"],
+        answer: 0
+      },
+      {
+        q: "O trabalho humano transforma o espaço ao:",
+        options: ["Construir, plantar, produzir e circular", "Não fazer nada", "Apenas olhar mapas", "Dormir o tempo todo"],
+        answer: 0
+      },
+
+      {
+        q: "A paisagem é formada por:",
+        options: ["Elementos naturais e humanos", "Somente desenhos", "Apenas números", "Somente prédios"],
+        answer: 0
+      },
+      {
+        q: "Um rio é elemento:",
+        options: ["Natural", "Humano", "Industrial", "Comercial"],
+        answer: 0
+      },
+      {
+        q: "Uma ponte é elemento:",
+        options: ["Humano", "Natural", "Climático", "Animal"],
+        answer: 0
+      },
+      {
+        q: "Uma plantação é resultado:",
+        options: ["Da ação humana sobre a natureza", "Apenas da cidade", "Do comércio urbano", "De um shopping"],
+        answer: 0
+      },
+      {
+        q: "A criação de animais para produção de carne e leite é:",
+        options: ["Pecuária", "Urbanização", "Comércio", "Industrialização"],
+        answer: 0
+      },
+      {
+        q: "O cultivo de alimentos é:",
+        options: ["Agricultura", "Pecuária", "Serviço bancário", "Transporte urbano"],
+        answer: 0
+      },
+      {
+        q: "O deslocamento diário de pessoas entre lugares pode ocorrer por:",
+        options: ["Trabalho, estudo e serviços", "Apenas brincadeira", "Somente chuva", "Nenhum motivo"],
+        answer: 0
+      },
+      {
+        q: "As cidades precisam de planejamento para:",
+        options: ["Garantir melhor qualidade de vida", "Criar mais problemas", "Acabar com serviços", "Impedir transporte"],
+        answer: 0
+      },
+      {
+        q: "Uma característica importante do espaço urbano é:",
+        options: ["Alta concentração de pessoas", "Ausência de ruas", "Só atividades agrícolas", "Nenhuma construção"],
+        answer: 0
+      },
+      {
+        q: "Uma característica importante do espaço rural é:",
+        options: ["Menor concentração de pessoas", "Somente prédios altos", "Ausência de natureza", "Apenas indústrias"],
+        answer: 0
+      },
+
+      {
+        q: "O que melhor resume a integração campo-cidade?",
+        options: ["Troca de produtos, serviços, pessoas e tecnologias", "Separação completa", "Ausência de transporte", "Fim da produção"],
+        answer: 0
+      },
+      {
+        q: "Se uma fábrica usa algodão do campo para fazer roupa, isso mostra:",
+        options: ["Relação entre rural, indústria e comércio", "Que o campo não importa", "Que não existe matéria-prima", "Que a cidade vive isolada"],
+        answer: 0
+      },
+      {
+        q: "Se uma pessoa sai do campo por falta de emprego, isso é exemplo de:",
+        options: ["Êxodo rural", "Turismo urbano", "Comércio rural", "Saneamento"],
+        answer: 0
+      },
+      {
+        q: "Se uma cidade cresce muito rápido, ela precisa melhorar:",
+        options: ["Moradia, transporte, saúde e saneamento", "Somente decoração", "Apenas prédios de luxo", "Nada"],
+        answer: 0
+      },
+      {
+        q: "A geografia estuda:",
+        options: ["A relação entre sociedade, natureza e espaço", "Apenas contas matemáticas", "Somente letras", "Apenas esportes"],
+        answer: 0
+      },
+      {
+        q: "O espaço urbano é mais associado a:",
+        options: ["Cidade", "Fazenda", "Floresta isolada", "Pasto"],
+        answer: 0
+      },
+      {
+        q: "O espaço rural é mais associado a:",
+        options: ["Campo", "Centro comercial", "Metrô", "Aeroporto urbano"],
+        answer: 0
+      },
+      {
+        q: "A produção de alimentos acontece principalmente:",
+        options: ["No campo", "Nos bancos", "Nos cinemas", "Nos escritórios"],
+        answer: 0
+      },
+      {
+        q: "A venda de produtos ao consumidor acontece principalmente:",
+        options: ["No comércio", "Na pecuária", "Na agricultura", "Na colheita"],
+        answer: 0
+      },
+      {
+        q: "Para entender rural e urbano, é correto dizer que:",
+        options: ["Eles são diferentes, mas dependem um do outro", "Eles não se misturam nunca", "O urbano não precisa do rural", "O rural não vende nada"],
+        answer: 0
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    function shuffleOptions(question) {
+      const combined = question.options.map((text, index) => ({
+        text,
+        correct: index === question.answer
+      }));
+
+      for (let i = combined.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [combined[i], combined[j]] = [combined[j], combined[i]];
+      }
+
+      return combined;
+    }
+
+    let shuffledQuestions = [];
+
+    function startGame() {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+
+      shuffledQuestions = questions.map(q => ({
+        q: q.q,
+        options: shuffleOptions(q)
+      }));
+
+      currentQuestion = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answered = false;
+
+      const question = shuffledQuestions[currentQuestion];
+      const questionNumber = currentQuestion + 1;
+      const phase = Math.ceil(questionNumber / 10);
+
+      document.getElementById("questionText").innerText = question.q;
+      document.getElementById("questionCounter").innerText = `Pergunta ${questionNumber}/100`;
+      document.getElementById("scoreCounter").innerText = `Pontuação: ${score}`;
+      document.getElementById("phaseCounter").innerText = `Fase ${phase}`;
+      document.getElementById("progressBar").style.width = `${(currentQuestion / questions.length) * 100}%`;
+      document.getElementById("feedback").innerText = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextButton").classList.add("hidden");
+
+      const optionsBox = document.getElementById("optionsBox");
+      optionsBox.innerHTML = "";
+
+      question.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerText = option.text;
+        btn.onclick = () => checkAnswer(btn, option.correct);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(button, isCorrect) {
+      if (answered) return;
+
+      answered = true;
+
+      const optionButtons = document.querySelectorAll(".option");
+      optionButtons.forEach(btn => {
+        btn.disabled = true;
+      });
+
+      if (isCorrect) {
+        button.classList.add("correct");
+        score += 10;
+        document.getElementById("feedback").innerText = "✅ Correto! Muito bem.";
+        document.getElementById("feedback").classList.add("ok");
+      } else {
+        button.classList.add("wrong");
+        document.getElementById("feedback").innerText = "❌ Errou. Veja a resposta certa marcada em verde.";
+        document.getElementById("feedback").classList.add("bad");
+
+        optionButtons.forEach((btn, index) => {
+          if (shuffledQuestions[currentQuestion].options[index].correct) {
+            btn.classList.add("correct");
+          }
+        });
+      }
+
+      document.getElementById("scoreCounter").innerText = `Pontuação: ${score}`;
+      document.getElementById("nextButton").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+
+      if (currentQuestion >= questions.length) {
+        endGame();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function endGame() {
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.remove("hidden");
+      document.getElementById("progressBar").style.width = "100%";
+
+      const percentage = Math.round((score / 1000) * 100);
+
+      document.getElementById("finalScore").innerText = `${score} pontos de 1000 (${percentage}%)`;
+
+      let message = "";
+
+      if (percentage >= 90) {
+        message = "Excelente. Está muito bem preparado para a prova.";
+      } else if (percentage >= 75) {
+        message = "Bom resultado. Precisa revisar alguns pontos, mas já entendeu bem o conteúdo.";
+      } else if (percentage >= 60) {
+        message = "Resultado mediano. Recomendo revisar espaço rural, espaço urbano, êxodo rural e urbanização.";
+      } else {
+        message = "Precisa estudar mais antes da prova. Refaça o jogo e revise os erros.";
+      }
+
+      document.getElementById("finalMessage").innerText = message;
+    }
+
+    function restartGame() {
+      document.getElementById("endScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
